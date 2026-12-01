@@ -30,6 +30,15 @@ For a private integration with your own account or one specific customer's accou
 
 Configure `{ "accountUuid": "your-account-uuid" }`. This expected account is mandatory. Every operation first requests `/addonsdk/whoami.json` and verifies `account.uuid`; no business resource is requested if the account differs or identity cannot be verified. `getAccount` returns account UUID/name and key access level, excluding email. This implementation has account-wide read visibility within the expected account, not a job/client allowlist. Use only the intended account's key. Keys are never read from configuration or environment variables.
 
+## Try it in your project
+
+Once setup is complete, run this code in an OrgSDK action to check the connection.
+
+```ts
+// Check which ServiceM8 account the project can read.
+return await servicem8.getAccount({});
+```
+
 ## Tools
 
 - `getAccount({})`
@@ -58,6 +67,23 @@ Every request uses a fixed HTTPS API origin, manual redirects (all 3xx fail), a 
 
 ## Local validation and release
 
-Use Bun 1.4 and Node.js 22.22.0 or newer. `bun install --frozen-lockfile`, then `bun run check`, `bun run typecheck`, `bun run test`, `bun run validate`, `bun run package`, and `bun run version-guard`. `dist/` is the authoring CLI's deterministic source package. The active local platform's `package-plugin` command creates the separately executable ESM archive in `release/`; the legacy source archive alone is not executable by the current runtime. The release includes this repository's Apache-2.0 LICENSE. No publication, remote push or live customer test is part of local verification.
+Use Bun 1.4 and Node.js 22.22.0 or newer. Run these commands from this plugin’s checkout.
+
+```sh
+# Install the versions this plugin was tested with.
+bun install --frozen-lockfile
+
+# Check the code and run the tests.
+bun run check
+bun run typecheck
+bun run test
+
+# Check and build the plugin package.
+bun run validate
+bun run package
+bun run version-guard
+```
+
+`dist/` is the authoring CLI's deterministic source package. The active local platform's `package-plugin` command creates the separately executable ESM archive in `release/`; the legacy source archive alone is not executable by the current runtime. The release includes this repository's Apache-2.0 LICENSE. No publication, remote push or live customer test is part of local verification.
 
 Tests use injected fetch fixtures only. They cover credential enforcement, GET-only transport, redirects, generic errors, response-size limits, stream cancellation, provider boundaries, pagination and handler evidence. Live provider behavior and OAuth consent still require an operator-controlled integration test with an explicitly selected account.
